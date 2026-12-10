@@ -559,6 +559,33 @@ public abstract class UiUtils {
 		return input;
 	}
 	
+	/**
+	 * Encodes &lt;, &gt; and &amp; in JSON (e.g. from {@link #toJson(Object)}) that is written into a
+	 * script block, so that text such as "&lt;/script&gt;" in a value cannot end the block. The encoded
+	 * JSON is equivalent.
+	 *
+	 * @param json the JSON, may be null
+	 * @return the encoded JSON, or null if json is null
+	 * @see #toJsonForScript(Object)
+	 */
+	public String encodeJsonForScript(String json) {
+		if (json == null) {
+			return null;
+		}
+		return json.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026");
+	}
+	
+	/**
+	 * Converts an object to JSON that is safe to write into a script block, i.e.
+	 * {@link #encodeJsonForScript(String)} applied to {@link #toJson(Object)}.
+	 *
+	 * @param object the object to convert
+	 * @return the encoded JSON
+	 */
+	public String toJsonForScript(Object object) {
+		return encodeJsonForScript(toJson(object));
+	}
+	
 	public ExtensionManager getExtensionManager() {
 		return extensionManager;
 	}
