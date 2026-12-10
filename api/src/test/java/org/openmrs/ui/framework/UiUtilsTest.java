@@ -122,4 +122,32 @@ public class UiUtilsTest {
 		
 	}
 	
+	/**
+	 * @see UiUtils#encodeJsonForScript(String)
+	 */
+	@Test
+	public void encodeJsonForScript_shouldEncodeCharactersThatCouldEndAScriptBlock() {
+		String json = ui.toJson(java.util.Collections.singletonMap("word", "</script><script>alert(1)</script> & more"));
+		String encoded = ui.encodeJsonForScript(json);
+		Assert.assertEquals(
+		    "{\"word\":\"\\u003c/script\\u003e\\u003cscript\\u003ealert(1)\\u003c/script\\u003e \\u0026 more\"}", encoded);
+		Assert.assertFalse(encoded.contains("<"));
+	}
+	
+	/**
+	 * @see UiUtils#encodeJsonForScript(String)
+	 */
+	@Test
+	public void encodeJsonForScript_shouldReturnNullForNull() {
+		Assert.assertNull(ui.encodeJsonForScript(null));
+	}
+	
+	/**
+	 * @see UiUtils#toJsonForScript(Object)
+	 */
+	@Test
+	public void toJsonForScript_shouldWriteJsonThatCannotEndAScriptBlock() {
+		Assert.assertEquals("{\"word\":\"\\u003c/script\\u003e \\u0026\"}",
+		    ui.toJsonForScript(java.util.Collections.singletonMap("word", "</script> &")));
+	}
 }
