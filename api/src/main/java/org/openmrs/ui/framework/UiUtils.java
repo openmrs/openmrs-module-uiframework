@@ -1,7 +1,6 @@
 package org.openmrs.ui.framework;
 
 import org.apache.commons.lang.BooleanUtils;
-import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang.time.DateFormatUtils;
 import org.codehaus.jackson.map.ObjectMapper;
@@ -561,35 +560,30 @@ public abstract class UiUtils {
 	}
 	
 	/**
-	 * Decodes HTML entities once, e.g. "a &amp;lt; b" becomes "a &lt; b". Text saved through a form is
-	 * stored HTML-encoded (the legacyui XSS filter encodes request parameters), so a widget that loads
-	 * stored text and posts it back on save should decode it first; otherwise it is encoded again on
-	 * every save. Encode the result for the context it is written into (e.g. with
-	 * {@link #encodeJavaScript(String)}).
-	 *
-	 * @param input the HTML-encoded text, may be null
-	 * @return the decoded text, or null if input is null
-	 */
-	public String unescapeHtml(String input) {
-		if (input == null) {
-			return null;
-		}
-		return StringEscapeUtils.unescapeXml(input);
-	}
-	
-	/**
-	 * Escapes &lt;, &gt; and &amp; in JSON (e.g. from {@link #toJson(Object)}) that is written into a
-	 * script block, so that text such as "&lt;/script&gt;" in a value cannot end the block. The escaped
+	 * Encodes &lt;, &gt; and &amp; in JSON (e.g. from {@link #toJson(Object)}) that is written into a
+	 * script block, so that text such as "&lt;/script&gt;" in a value cannot end the block. The encoded
 	 * JSON is equivalent.
 	 *
 	 * @param json the JSON, may be null
-	 * @return the escaped JSON, or null if json is null
+	 * @return the encoded JSON, or null if json is null
+	 * @see #toJsonForScript(Object)
 	 */
-	public String escapeJsonForScript(String json) {
+	public String encodeJsonForScript(String json) {
 		if (json == null) {
 			return null;
 		}
 		return json.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026");
+	}
+	
+	/**
+	 * Converts an object to JSON that is safe to write into a script block, i.e.
+	 * {@link #encodeJsonForScript(String)} applied to {@link #toJson(Object)}.
+	 *
+	 * @param object the object to convert
+	 * @return the encoded JSON
+	 */
+	public String toJsonForScript(Object object) {
+		return encodeJsonForScript(toJson(object));
 	}
 	
 	public ExtensionManager getExtensionManager() {

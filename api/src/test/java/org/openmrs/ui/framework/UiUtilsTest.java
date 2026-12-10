@@ -123,41 +123,31 @@ public class UiUtilsTest {
 	}
 	
 	/**
-	 * @see UiUtils#unescapeHtml(String)
+	 * @see UiUtils#encodeJsonForScript(String)
 	 */
 	@Test
-	public void unescapeHtml_shouldDecodeHtmlEntitiesOnce() {
-		Assert.assertEquals("a < b & c > d \"q\" 'x'",
-		    ui.unescapeHtml("a &lt; b &amp; c &gt; d &quot;q&quot; &apos;x&apos;"));
-		Assert.assertEquals("typed &lt;", ui.unescapeHtml("typed &amp;lt;"));
-		Assert.assertEquals("plain text", ui.unescapeHtml("plain text"));
-	}
-	
-	/**
-	 * @see UiUtils#unescapeHtml(String)
-	 */
-	@Test
-	public void unescapeHtml_shouldReturnNullForNull() {
-		Assert.assertNull(ui.unescapeHtml(null));
-	}
-	
-	/**
-	 * @see UiUtils#escapeJsonForScript(String)
-	 */
-	@Test
-	public void escapeJsonForScript_shouldEscapeCharactersThatCouldEndAScriptBlock() {
+	public void encodeJsonForScript_shouldEncodeCharactersThatCouldEndAScriptBlock() {
 		String json = ui.toJson(java.util.Collections.singletonMap("word", "</script><script>alert(1)</script> & more"));
-		String escaped = ui.escapeJsonForScript(json);
+		String encoded = ui.encodeJsonForScript(json);
 		Assert.assertEquals(
-		    "{\"word\":\"\\u003c/script\\u003e\\u003cscript\\u003ealert(1)\\u003c/script\\u003e \\u0026 more\"}", escaped);
-		Assert.assertFalse(escaped.contains("<"));
+		    "{\"word\":\"\\u003c/script\\u003e\\u003cscript\\u003ealert(1)\\u003c/script\\u003e \\u0026 more\"}", encoded);
+		Assert.assertFalse(encoded.contains("<"));
 	}
 	
 	/**
-	 * @see UiUtils#escapeJsonForScript(String)
+	 * @see UiUtils#encodeJsonForScript(String)
 	 */
 	@Test
-	public void escapeJsonForScript_shouldReturnNullForNull() {
-		Assert.assertNull(ui.escapeJsonForScript(null));
+	public void encodeJsonForScript_shouldReturnNullForNull() {
+		Assert.assertNull(ui.encodeJsonForScript(null));
+	}
+	
+	/**
+	 * @see UiUtils#toJsonForScript(Object)
+	 */
+	@Test
+	public void toJsonForScript_shouldWriteJsonThatCannotEndAScriptBlock() {
+		Assert.assertEquals("{\"word\":\"\\u003c/script\\u003e \\u0026\"}",
+		    ui.toJsonForScript(java.util.Collections.singletonMap("word", "</script> &")));
 	}
 }
